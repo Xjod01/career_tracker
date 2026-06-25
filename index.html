@@ -1,0 +1,967 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#11151c;
+    --panel:#181e27;
+    --panel-raised:#1d2430;
+    --hairline:#2a313d;
+    --hairline-soft:#222933;
+    --paper:#ece7da;
+    --muted:#8b93a1;
+    --muted-dim:#5b626f;
+    --amber:#e3a45e;
+    --amber-dim:#7a5c38;
+    --moss:#74a37f;
+    --moss-dim:#3d5446;
+    --rust:#c2654b;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  *:focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:4px;}
+
+  .ct-root{
+    font-family:var(--font-body);
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:14px;
+    overflow:hidden;
+    min-height:600px;
+    display:flex;
+    border:1px solid var(--hairline);
+    position:relative;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ct-root *{ transition:none !important; animation:none !important; }
+  }
+
+  /* ---------- Sidebar ---------- */
+  .ct-sidebar{
+    width:208px;
+    flex-shrink:0;
+    background:var(--panel);
+    border-right:1px solid var(--hairline);
+    display:flex;
+    flex-direction:column;
+    padding:20px 12px;
+  }
+  .ct-brand{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.04em;
+    color:var(--paper);
+    padding:6px 10px 18px;
+  }
+  .ct-brand span{ color:var(--amber); }
+  .ct-nav{ display:flex; flex-direction:column; gap:2px; flex:1; }
+  .ct-nav-btn{
+    display:flex; align-items:center; gap:10px;
+    background:transparent; border:none; color:var(--muted);
+    font-family:var(--font-body); font-size:13.5px; font-weight:500;
+    text-align:left; padding:10px 10px; border-radius:8px; cursor:pointer;
+    transition:background 0.15s, color 0.15s;
+  }
+  .ct-nav-btn:hover{ background:var(--panel-raised); color:var(--paper); }
+  .ct-nav-btn.active{ background:var(--panel-raised); color:var(--amber); }
+  .ct-nav-btn svg{ width:16px; height:16px; flex-shrink:0; }
+  .ct-sidebar-foot{ padding:10px; }
+  .ct-reset-btn{
+    width:100%; background:transparent; border:1px solid var(--hairline);
+    color:var(--muted-dim); font-family:var(--font-body); font-size:11.5px;
+    padding:7px 8px; border-radius:7px; cursor:pointer;
+  }
+  .ct-reset-btn:hover{ color:var(--rust); border-color:var(--rust); }
+
+  /* ---------- Main ---------- */
+  .ct-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .ct-topbar{
+    display:flex; align-items:center; gap:28px; flex-wrap:wrap;
+    padding:18px 28px; border-bottom:1px solid var(--hairline);
+  }
+  .ct-stat{ display:flex; flex-direction:column; gap:2px; }
+  .ct-stat-label{ font-size:10.5px; color:var(--muted-dim); text-transform:uppercase; letter-spacing:0.06em; }
+  .ct-stat-value{ font-family:var(--font-mono); font-size:16px; font-weight:600; color:var(--paper); }
+  .ct-stat-value.amber{ color:var(--amber); }
+  .ct-stat-value.moss{ color:var(--moss); }
+  .ct-savebar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:10px 28px; border-bottom:1px solid var(--hairline); background:var(--panel);
+  }
+  .ct-savebar-text{ font-size:11.5px; color:var(--muted); max-width:480px; line-height:1.4; }
+  .ct-savebar-actions{ display:flex; gap:8px; flex-shrink:0; }
+
+  .ct-modal-overlay{
+    position:absolute; inset:0; background:rgba(8,10,14,0.72); display:flex;
+    align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .ct-modal{
+    background:var(--panel); border:1px solid var(--hairline); border-radius:12px;
+    padding:20px; width:100%; max-width:460px;
+  }
+  .ct-modal-title{ font-family:var(--font-display); font-size:15px; font-weight:700; margin-bottom:6px; }
+  .ct-modal-sub{ font-size:12px; color:var(--muted); margin-bottom:12px; line-height:1.45; }
+  .ct-textarea{
+    width:100%; height:140px; background:var(--panel-raised); border:1px solid var(--hairline);
+    color:var(--paper); font-family:var(--font-mono); font-size:11px; padding:10px; border-radius:8px; resize:vertical;
+  }
+  .ct-modal-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+  .ct-modal-msg{ font-size:11.5px; color:var(--moss); margin-top:10px; min-height:14px; }
+  .ct-modal-msg.error{ color:var(--rust); }
+
+  .ct-content{ flex:1; padding:26px 28px 32px; overflow-y:auto; }
+  .ct-page-title{ font-family:var(--font-display); font-size:20px; font-weight:700; margin-bottom:4px; }
+  .ct-page-sub{ font-size:13px; color:var(--muted); margin-bottom:22px; }
+
+  .ct-card{
+    background:var(--panel); border:1px solid var(--hairline); border-radius:12px;
+    padding:20px 22px; margin-bottom:18px;
+  }
+  .ct-card-title{
+    font-family:var(--font-display); font-size:13.5px; font-weight:600;
+    color:var(--paper); margin-bottom:14px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .ct-card-title .ct-hint{ font-family:var(--font-body); font-size:11.5px; color:var(--muted-dim); font-weight:400; }
+
+  /* ---------- Heatmap (signature element) ---------- */
+  .ct-heatmap-wrap{ overflow-x:auto; padding-bottom:4px; }
+  .ct-heatmap{ display:grid; grid-auto-flow:column; grid-template-rows:repeat(7,11px); gap:3px; width:max-content; }
+  .ct-cell{
+    width:11px; height:11px; border-radius:3px; background:var(--hairline-soft);
+    cursor:pointer; transition:transform 0.1s, background 0.15s;
+  }
+  .ct-cell:hover{ transform:scale(1.25); }
+  .ct-cell.future{ background:transparent; border:1px dashed var(--hairline-soft); cursor:default; }
+  .ct-cell.future:hover{ transform:none; }
+  .ct-cell.active{ background:var(--amber); }
+  .ct-cell.today{ box-shadow:0 0 0 1.5px var(--moss); }
+  .ct-heatmap-legend{ display:flex; align-items:center; gap:8px; margin-top:10px; font-size:11px; color:var(--muted-dim); }
+  .ct-legend-chip{ width:11px; height:11px; border-radius:3px; display:inline-block; }
+
+  /* ---------- Progress ---------- */
+  .ct-progress-row{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .ct-progress-row:last-child{ margin-bottom:0; }
+  .ct-progress-label{ width:120px; flex-shrink:0; font-size:12.5px; color:var(--muted); }
+  .ct-progress-track{ flex:1; height:7px; border-radius:4px; background:var(--hairline-soft); overflow:hidden; }
+  .ct-progress-fill{ height:100%; border-radius:4px; background:var(--amber); transition:width 0.3s; }
+  .ct-progress-pct{ width:38px; flex-shrink:0; text-align:right; font-family:var(--font-mono); font-size:12px; color:var(--muted); }
+
+  /* ---------- Timeline ---------- */
+  .ct-timeline{ display:flex; gap:4px; }
+  .ct-timeline-seg{
+    flex:1; padding:10px 8px; border-radius:8px; background:var(--panel-raised);
+    border:1px solid var(--hairline); font-size:11px; color:var(--muted-dim); position:relative;
+  }
+  .ct-timeline-seg.current{ border-color:var(--amber); background:rgba(227,164,94,0.08); }
+  .ct-timeline-num{ font-family:var(--font-mono); color:var(--muted-dim); font-size:10.5px; }
+  .ct-timeline-seg.current .ct-timeline-num{ color:var(--amber); }
+  .ct-timeline-label{ display:block; margin-top:4px; color:var(--paper); font-size:11.5px; line-height:1.3; }
+  .ct-timeline-seg.current .ct-timeline-label{ color:var(--paper); }
+
+  /* ---------- Tasks / checklist ---------- */
+  .ct-task{
+    display:flex; align-items:flex-start; gap:11px; padding:9px 0;
+    border-bottom:1px solid var(--hairline-soft);
+  }
+  .ct-task:last-child{ border-bottom:none; }
+  .ct-check{
+    width:18px; height:18px; border:1.5px solid var(--muted-dim); border-radius:5px;
+    flex-shrink:0; margin-top:1px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:background 0.15s, border-color 0.15s;
+  }
+  .ct-check.done{ background:var(--moss); border-color:var(--moss); }
+  .ct-check svg{ width:11px; height:11px; opacity:0; }
+  .ct-check.done svg{ opacity:1; }
+  .ct-task-text{ flex:1; font-size:13px; color:var(--paper); line-height:1.45; }
+  .ct-task-text.done{ color:var(--muted-dim); text-decoration:line-through; }
+  .ct-task-del{ background:none; border:none; color:var(--muted-dim); cursor:pointer; font-size:13px; padding:2px 6px; flex-shrink:0; }
+  .ct-task-del:hover{ color:var(--rust); }
+
+  .ct-add-row{ display:flex; gap:8px; margin-top:12px; }
+  .ct-input{
+    flex:1; background:var(--panel-raised); border:1px solid var(--hairline); color:var(--paper);
+    font-family:var(--font-body); font-size:13px; padding:8px 11px; border-radius:7px;
+  }
+  .ct-input::placeholder{ color:var(--muted-dim); }
+  .ct-btn{
+    background:var(--amber); border:none; color:var(--ink); font-family:var(--font-body);
+    font-weight:600; font-size:13px; padding:8px 16px; border-radius:7px; cursor:pointer;
+  }
+  .ct-btn:hover{ filter:brightness(1.08); }
+  .ct-btn-ghost{
+    background:transparent; border:1px solid var(--hairline); color:var(--paper);
+    font-family:var(--font-body); font-size:12.5px; padding:7px 14px; border-radius:7px; cursor:pointer;
+  }
+  .ct-btn-ghost:hover{ border-color:var(--amber); color:var(--amber); }
+
+  /* ---------- DSA topic rows ---------- */
+  .ct-topic{ display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--hairline-soft); }
+  .ct-topic:last-child{ border-bottom:none; }
+  .ct-topic-name{ width:200px; flex-shrink:0; font-size:13px; color:var(--paper); }
+  .ct-topic-track{ flex:1; height:7px; border-radius:4px; background:var(--hairline-soft); overflow:hidden; }
+  .ct-topic-fill{ height:100%; border-radius:4px; background:var(--moss); transition:width 0.3s; }
+  .ct-topic-counter{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .ct-stepper{
+    width:22px; height:22px; border-radius:6px; border:1px solid var(--hairline); background:var(--panel-raised);
+    color:var(--paper); cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center;
+  }
+  .ct-stepper:hover{ border-color:var(--amber); color:var(--amber); }
+  .ct-topic-count{ font-family:var(--font-mono); font-size:12.5px; color:var(--muted); width:54px; text-align:center; }
+  .ct-topic-target{
+    width:42px; background:var(--panel-raised); border:1px solid var(--hairline); color:var(--muted);
+    font-family:var(--font-mono); font-size:11.5px; padding:3px 4px; border-radius:5px; text-align:center;
+  }
+  .ct-topic-del{ background:none; border:none; color:var(--muted-dim); cursor:pointer; font-size:13px; }
+  .ct-topic-del:hover{ color:var(--rust); }
+
+  /* ---------- Certs ---------- */
+  .ct-cert{ display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--hairline-soft); }
+  .ct-cert:last-child{ border-bottom:none; }
+  .ct-cert-name{ flex:1; font-size:13px; color:var(--paper); }
+  .ct-status-pill{
+    font-family:var(--font-mono); font-size:11px; padding:4px 10px; border-radius:20px; cursor:pointer;
+    border:1px solid var(--hairline); color:var(--muted); user-select:none;
+  }
+  .ct-status-pill[data-status="progress"]{ border-color:var(--amber-dim); color:var(--amber); }
+  .ct-status-pill[data-status="done"]{ border-color:var(--moss); color:var(--moss); background:rgba(116,163,127,0.1); }
+  .ct-cert-del{ background:none; border:none; color:var(--muted-dim); cursor:pointer; font-size:13px; }
+  .ct-cert-del:hover{ color:var(--rust); }
+
+  /* ---------- Network log ---------- */
+  .ct-toggle-row{ display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--hairline-soft); }
+  .ct-log-entry{ display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--hairline-soft); align-items:baseline; }
+  .ct-log-date{ font-family:var(--font-mono); font-size:11px; color:var(--muted-dim); flex-shrink:0; width:80px; }
+  .ct-log-note{ flex:1; font-size:13px; color:var(--paper); }
+  .ct-log-del{ background:none; border:none; color:var(--muted-dim); cursor:pointer; font-size:13px; }
+  .ct-log-del:hover{ color:var(--rust); }
+  .ct-counter-grid{ display:flex; gap:16px; margin-top:4px; }
+  .ct-counter-card{ flex:1; background:var(--panel-raised); border:1px solid var(--hairline); border-radius:9px; padding:12px 14px; text-align:center; }
+  .ct-counter-num{ font-family:var(--font-mono); font-size:22px; font-weight:600; color:var(--amber); }
+  .ct-counter-label{ font-size:11px; color:var(--muted); margin-top:2px; }
+
+  .ct-empty{ font-size:12.5px; color:var(--muted-dim); padding:8px 0; }
+
+  @media (max-width:720px){
+    .ct-sidebar{ width:64px; padding:16px 8px; }
+    .ct-brand{ display:none; }
+    .ct-nav-btn span{ display:none; }
+    .ct-nav-btn{ justify-content:center; }
+    .ct-topbar{ padding:14px 16px; gap:16px; }
+    .ct-content{ padding:18px 16px 26px; }
+    .ct-topic-name{ width:110px; font-size:12px; }
+    .ct-sidebar-foot{ display:none; }
+  }
+</style>
+
+<div class="ct-root" id="ctRoot">
+  <div class="ct-sidebar">
+    <div class="ct-brand">GRIND<span>LOG</span></div>
+    <div class="ct-nav" id="ctNav"></div>
+    <div class="ct-sidebar-foot">
+      <button class="ct-reset-btn" id="ctResetBtn">Reset all progress</button>
+    </div>
+  </div>
+  <div class="ct-main">
+    <div class="ct-topbar" id="ctTopbar"></div>
+    <div class="ct-savebar">
+      <div class="ct-savebar-text">Auto-saves in this browser. Use "Copy save code" to back up your progress or move it to another device/browser.</div>
+      <div class="ct-savebar-actions">
+        <button class="ct-btn-ghost" id="ctCopyBtn">Copy save code</button>
+        <button class="ct-btn-ghost" id="ctLoadBtn">Load save code</button>
+      </div>
+    </div>
+    <div class="ct-content" id="ctContent"></div>
+  </div>
+
+  <div class="ct-modal-overlay" id="ctModalOverlay" style="display:none;">
+    <div class="ct-modal">
+      <div class="ct-modal-title" id="ctModalTitle">Your save code</div>
+      <div class="ct-modal-sub" id="ctModalSub"></div>
+      <textarea class="ct-textarea" id="ctModalTextarea"></textarea>
+      <div class="ct-modal-msg" id="ctModalMsg"></div>
+      <div class="ct-modal-actions">
+        <button class="ct-btn-ghost" id="ctModalCancel">Close</button>
+        <button class="ct-btn" id="ctModalAction">Copy to clipboard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  const DAY_MS = 86400000;
+  const PROGRAM_DAYS = 182; // ~6 months
+
+  const ICONS = {
+    dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+    dsa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4 3 12l5 8"/><path d="M16 4l5 8-5 8"/></svg>',
+    projects: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
+    certs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="5"/><path d="M9 12.5 7 21l5-3 5 3-2-8.5"/></svg>',
+    network: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7 7.3 10.3 16M17 7.3 13.7 16"/></svg>',
+    resume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2.5" width="16" height="19" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="#0f1115" stroke-width="3" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>'
+  };
+
+  const TABS = [
+    { id:'dashboard', label:'Dashboard', icon:ICONS.dashboard },
+    { id:'dsa', label:'DSA Grind', icon:ICONS.dsa },
+    { id:'projects', label:'Projects', icon:ICONS.projects },
+    { id:'certs', label:'Certifications', icon:ICONS.certs },
+    { id:'network', label:'Network', icon:ICONS.network },
+    { id:'resume', label:'Resume', icon:ICONS.resume }
+  ];
+
+  const MONTH_PLAN = [
+    'Re-learn Java + restart DSA',
+    'Spring Boot basics + Project 1',
+    'Finish Project 1, start Project 2',
+    'Finish Project 2 + LinkedIn presence',
+    'Apply + mock interviews',
+    'Apply hard + referrals'
+  ];
+
+  function uid(){ return 'id' + Math.random().toString(36).slice(2,9); }
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+  function fmtDate(iso){
+    const d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short' });
+  }
+
+  function defaultState(){
+    return {
+      startDate: todayISO(),
+      grindLog: {},
+      dsa: [
+        { id:uid(), name:'Arrays & Strings', target:20, solved:0 },
+        { id:uid(), name:'Two Pointers & Sliding Window', target:15, solved:0 },
+        { id:uid(), name:'Searching & Sorting', target:12, solved:0 },
+        { id:uid(), name:'Recursion & Backtracking', target:15, solved:0 },
+        { id:uid(), name:'Linked List', target:12, solved:0 },
+        { id:uid(), name:'Stack & Queue', target:12, solved:0 },
+        { id:uid(), name:'Trees & BST', target:20, solved:0 },
+        { id:uid(), name:'Heaps', target:8, solved:0 },
+        { id:uid(), name:'Graphs', target:18, solved:0 },
+        { id:uid(), name:'Dynamic Programming', target:25, solved:0 },
+        { id:uid(), name:'Greedy', target:10, solved:0 },
+        { id:uid(), name:'Tries & Bit Manipulation', target:8, solved:0 }
+      ],
+      projects: [
+        { id:uid(), name:'Project 1 — Spring Boot Backend', tasks:[
+          { id:uid(), text:'Design DB schema (entities + relationships)', done:false },
+          { id:uid(), text:'Build REST APIs with full CRUD', done:false },
+          { id:uid(), text:'Add Spring Security with JWT auth', done:false },
+          { id:uid(), text:'Add role-based access control', done:false },
+          { id:uid(), text:'Add pagination, filtering & validation', done:false },
+          { id:uid(), text:'Write a clean README + architecture notes', done:false },
+          { id:uid(), text:'Deploy (Render / Railway)', done:false },
+          { id:uid(), text:'Push with clean, regular commit history', done:false }
+        ]},
+        { id:uid(), name:'Project 2 — AI-Integrated Backend', tasks:[
+          { id:uid(), text:'Pick use case (chatbot / resume analyzer / doc Q&A)', done:false },
+          { id:uid(), text:'Integrate an LLM API', done:false },
+          { id:uid(), text:'Add basic RAG / vector store if relevant', done:false },
+          { id:uid(), text:'Wire it into a Spring Boot backend', done:false },
+          { id:uid(), text:'Deploy it', done:false },
+          { id:uid(), text:'Write README + architecture notes', done:false },
+          { id:uid(), text:'Post about it on LinkedIn', done:false }
+        ]}
+      ],
+      certs: [
+        { id:uid(), name:'HackerRank — Java (Basic/Intermediate)', status:'todo' },
+        { id:uid(), name:'HackerRank — Problem Solving', status:'todo' },
+        { id:uid(), name:'AWS Cloud Practitioner', status:'todo' },
+        { id:uid(), name:'NPTEL course (optional)', status:'todo' }
+      ],
+      network: {
+        linkedinCreated:false,
+        posts:[],
+        contacts:[]
+      },
+      resume: [
+        { id:uid(), text:'First draft resume written (1 page, ATS-friendly)', done:false },
+        { id:uid(), text:'Project 1 added with quantified bullet points', done:false },
+        { id:uid(), text:'Project 2 added with quantified bullet points', done:false },
+        { id:uid(), text:'Skills section finalised', done:false },
+        { id:uid(), text:'DSA stats line added (problems solved / rating)', done:false },
+        { id:uid(), text:'Resume reviewed by someone else', done:false },
+        { id:uid(), text:'Checked formatting passes ATS parsing', done:false },
+        { id:uid(), text:'Final polished version ready to send', done:false }
+      ]
+    };
+  }
+
+  const STORAGE_KEY = 'career-tracker-v1';
+
+  function loadFromLocalStorage(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){ /* ignore — private/incognito mode can block this */ }
+    return null;
+  }
+
+  let state = loadFromLocalStorage() || defaultState();
+  let currentTab = 'dashboard';
+
+  // Hosted standalone, so a normal browser has localStorage available —
+  // this auto-saves on every change, no manual save code needed day-to-day.
+  function persist(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(e){
+      console.error('localStorage save failed', e);
+    }
+  }
+
+  function getSaveCode(){
+    return JSON.stringify(state);
+  }
+
+  function applySaveCode(text){
+    const parsed = JSON.parse(text);
+    if(!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.dsa) || !Array.isArray(parsed.projects)){
+      throw new Error('That does not look like a valid save code.');
+    }
+    state = parsed;
+  }
+
+  /* ---------------- derived calculations ---------------- */
+
+  function dayIndex(){
+    const start = new Date(state.startDate + 'T00:00:00');
+    const today = new Date(todayISO() + 'T00:00:00');
+    return Math.floor((today - start) / DAY_MS);
+  }
+
+  function currentStreak(){
+    const idx = dayIndex();
+    let streak = 0;
+    let cursor = idx;
+    // if today not yet logged, start counting from yesterday
+    if(!state.grindLog[isoForIndex(idx)]) cursor = idx - 1;
+    while(cursor >= 0 && state.grindLog[isoForIndex(cursor)]){
+      streak++; cursor--;
+    }
+    return streak;
+  }
+
+  function isoForIndex(idx){
+    const start = new Date(state.startDate + 'T00:00:00');
+    const d = new Date(start.getTime() + idx * DAY_MS);
+    return d.toISOString().slice(0,10);
+  }
+
+  function dsaPct(){
+    if(!state.dsa.length) return 0;
+    const sum = state.dsa.reduce((a,t)=> a + Math.min(t.solved / Math.max(t.target,1), 1), 0);
+    return Math.round((sum / state.dsa.length) * 100);
+  }
+  function projectsPct(){
+    let total=0, done=0;
+    state.projects.forEach(p=> p.tasks.forEach(t=>{ total++; if(t.done) done++; }));
+    return total ? Math.round((done/total)*100) : 0;
+  }
+  function certsPct(){
+    if(!state.certs.length) return 0;
+    const sum = state.certs.reduce((a,c)=> a + (c.status==='done'?1:c.status==='progress'?0.5:0), 0);
+    return Math.round((sum/state.certs.length)*100);
+  }
+  function networkPct(){
+    const linkedin = state.network.linkedinCreated ? 1 : 0;
+    const posts = Math.min(state.network.posts.length / 4, 1);
+    const contacts = Math.min(state.network.contacts.length / 5, 1);
+    return Math.round(((linkedin+posts+contacts)/3)*100);
+  }
+  function resumePct(){
+    if(!state.resume.length) return 0;
+    const done = state.resume.filter(r=>r.done).length;
+    return Math.round((done/state.resume.length)*100);
+  }
+  function overallPct(){
+    return Math.round((dsaPct()+projectsPct()+certsPct()+networkPct()+resumePct())/5);
+  }
+
+  /* ---------------- rendering ---------------- */
+
+  function renderNav(){
+    const nav = document.getElementById('ctNav');
+    nav.innerHTML = TABS.map(t => `
+      <button class="ct-nav-btn ${t.id===currentTab?'active':''}" data-tab="${t.id}">
+        ${t.icon}<span>${t.label}</span>
+      </button>
+    `).join('');
+    nav.querySelectorAll('.ct-nav-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{ currentTab = btn.dataset.tab; renderAll(); });
+    });
+  }
+
+  function renderTopbar(){
+    const idx = dayIndex();
+    const top = document.getElementById('ctTopbar');
+    top.innerHTML = `
+      <div class="ct-stat"><div class="ct-stat-label">Program day</div><div class="ct-stat-value">${Math.max(idx+1,1)} / ${PROGRAM_DAYS}</div></div>
+      <div class="ct-stat"><div class="ct-stat-label">Streak</div><div class="ct-stat-value amber">${currentStreak()} 🔥</div></div>
+      <div class="ct-stat"><div class="ct-stat-label">Overall ready</div><div class="ct-stat-value moss">${overallPct()}%</div></div>
+    `;
+  }
+
+  function renderHeatmap(){
+    const idx = dayIndex();
+    let cells = '';
+    for(let i=0;i<PROGRAM_DAYS;i++){
+      const iso = isoForIndex(i);
+      const isFuture = i > idx;
+      const isToday = i === idx;
+      const active = !!state.grindLog[iso];
+      cells += `<div class="ct-cell ${isFuture?'future':''} ${active?'active':''} ${isToday?'today':''}" data-day="${i}" title="${iso}${active?' — practiced':''}"></div>`;
+    }
+    return `
+      <div class="ct-heatmap-wrap">
+        <div class="ct-heatmap">${cells}</div>
+      </div>
+      <div class="ct-heatmap-legend">
+        <span class="ct-legend-chip" style="background:var(--hairline-soft)"></span> not yet
+        <span class="ct-legend-chip" style="background:var(--amber)"></span> practiced
+        <span class="ct-legend-chip" style="border:1.5px solid var(--moss); background:transparent;"></span> today
+      </div>
+    `;
+  }
+
+  function renderDashboard(){
+    const idx = dayIndex();
+    const monthIdx = Math.min(Math.floor(idx/30), 5);
+    return `
+      <div class="ct-page-title">Dashboard</div>
+      <div class="ct-page-sub">Day ${Math.max(idx+1,1)} of your 6-month rebuild. Show up, log it, move on.</div>
+
+      <div class="ct-card">
+        <div class="ct-card-title">Grind log <span class="ct-hint">click today's cell once you've put in DSA time</span></div>
+        ${renderHeatmap()}
+        <div class="ct-add-row">
+          <button class="ct-btn" id="ctMarkToday">${state.grindLog[isoForIndex(idx)] ? 'Marked for today ✓' : 'Mark today as practiced'}</button>
+        </div>
+      </div>
+
+      <div class="ct-card">
+        <div class="ct-card-title">Readiness by category</div>
+        ${progressRow('DSA', dsaPct())}
+        ${progressRow('Projects', projectsPct())}
+        ${progressRow('Certifications', certsPct())}
+        ${progressRow('Network', networkPct())}
+        ${progressRow('Resume', resumePct())}
+      </div>
+
+      <div class="ct-card">
+        <div class="ct-card-title">6-month plan</div>
+        <div class="ct-timeline">
+          ${MONTH_PLAN.map((label,i)=>`
+            <div class="ct-timeline-seg ${i===monthIdx?'current':''}">
+              <span class="ct-timeline-num">M${i+1}</span>
+              <span class="ct-timeline-label">${label}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function progressRow(label, pct){
+    return `
+      <div class="ct-progress-row">
+        <div class="ct-progress-label">${label}</div>
+        <div class="ct-progress-track"><div class="ct-progress-fill" style="width:${pct}%"></div></div>
+        <div class="ct-progress-pct">${pct}%</div>
+      </div>
+    `;
+  }
+
+  function renderDSA(){
+    return `
+      <div class="ct-page-title">DSA Grind</div>
+      <div class="ct-page-sub">Set a realistic target per topic, log problems as you clear them. Track revision, not just first solves.</div>
+      <div class="ct-card">
+        <div class="ct-card-title">Topics</div>
+        ${state.dsa.map(t=>`
+          <div class="ct-topic" data-id="${t.id}">
+            <div class="ct-topic-name">${t.name}</div>
+            <div class="ct-topic-track"><div class="ct-topic-fill" style="width:${Math.min((t.solved/Math.max(t.target,1))*100,100)}%"></div></div>
+            <div class="ct-topic-counter">
+              <button class="ct-stepper" data-act="dec">−</button>
+              <span class="ct-topic-count">${t.solved} / <input class="ct-topic-target" data-act="target" type="number" min="1" value="${t.target}"></span>
+              <button class="ct-stepper" data-act="inc">+</button>
+            </div>
+            <button class="ct-topic-del" data-act="del">✕</button>
+          </div>
+        `).join('')}
+        <div class="ct-add-row">
+          <input class="ct-input" id="ctNewTopic" placeholder="Add a topic e.g. Segment Trees">
+          <button class="ct-btn" id="ctAddTopic">Add</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderProjects(){
+    return `
+      <div class="ct-page-title">Projects</div>
+      <div class="ct-page-sub">Two solid, deployed projects beat five half-finished ones.</div>
+      ${state.projects.map(p=>`
+        <div class="ct-card" data-pid="${p.id}">
+          <div class="ct-card-title">${p.name} <span class="ct-hint">${p.tasks.filter(t=>t.done).length}/${p.tasks.length} done</span></div>
+          ${p.tasks.map(t=>`
+            <div class="ct-task" data-tid="${t.id}">
+              <div class="ct-check ${t.done?'done':''}" data-act="toggle">${ICONS.check}</div>
+              <div class="ct-task-text ${t.done?'done':''}">${t.text}</div>
+              <button class="ct-task-del" data-act="del">✕</button>
+            </div>
+          `).join('') || '<div class="ct-empty">No tasks yet.</div>'}
+          <div class="ct-add-row">
+            <input class="ct-input" data-act="newtask" placeholder="Add a task">
+            <button class="ct-btn" data-act="addtask">Add</button>
+          </div>
+        </div>
+      `).join('')}
+      <div class="ct-card">
+        <div class="ct-add-row">
+          <input class="ct-input" id="ctNewProject" placeholder="Add another project">
+          <button class="ct-btn" id="ctAddProject">Add project</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCerts(){
+    return `
+      <div class="ct-page-title">Certifications</div>
+      <div class="ct-page-sub">Tie-breakers, not golden tickets. Click a status pill to cycle it.</div>
+      <div class="ct-card">
+        ${state.certs.map(c=>`
+          <div class="ct-cert" data-id="${c.id}">
+            <div class="ct-cert-name">${c.name}</div>
+            <div class="ct-status-pill" data-status="${c.status==='done'?'done':c.status==='progress'?'progress':'todo'}" data-act="cycle">
+              ${c.status==='done'?'done':c.status==='progress'?'in progress':'not started'}
+            </div>
+            <button class="ct-cert-del" data-act="del">✕</button>
+          </div>
+        `).join('')}
+        <div class="ct-add-row">
+          <input class="ct-input" id="ctNewCert" placeholder="Add a certification">
+          <button class="ct-btn" id="ctAddCert">Add</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderNetwork(){
+    const n = state.network;
+    return `
+      <div class="ct-page-title">Network</div>
+      <div class="ct-page-sub">Build the trail before you need it — posts, profile, and people you've actually reached out to.</div>
+
+      <div class="ct-card">
+        <div class="ct-toggle-row">
+          <div class="ct-task-text">LinkedIn profile created &amp; live</div>
+          <div class="ct-check ${n.linkedinCreated?'done':''}" id="ctLinkedinToggle">${ICONS.check}</div>
+        </div>
+        <div class="ct-counter-grid">
+          <div class="ct-counter-card"><div class="ct-counter-num">${n.posts.length}</div><div class="ct-counter-label">posts published</div></div>
+          <div class="ct-counter-card"><div class="ct-counter-num">${n.contacts.length}</div><div class="ct-counter-label">people contacted</div></div>
+        </div>
+      </div>
+
+      <div class="ct-card">
+        <div class="ct-card-title">Posts log</div>
+        ${n.posts.length ? n.posts.map(p=>`
+          <div class="ct-log-entry" data-id="${p.id}" data-kind="posts">
+            <div class="ct-log-date">${fmtDate(p.date)}</div>
+            <div class="ct-log-note">${p.note}</div>
+            <button class="ct-log-del" data-act="del">✕</button>
+          </div>
+        `).join('') : '<div class="ct-empty">Nothing logged yet — your first project write-up counts.</div>'}
+        <div class="ct-add-row">
+          <input class="ct-input" id="ctNewPost" placeholder="What did you post about?">
+          <button class="ct-btn" id="ctAddPost">Log post</button>
+        </div>
+      </div>
+
+      <div class="ct-card">
+        <div class="ct-card-title">Outreach log</div>
+        ${n.contacts.length ? n.contacts.map(c=>`
+          <div class="ct-log-entry" data-id="${c.id}" data-kind="contacts">
+            <div class="ct-log-date">${fmtDate(c.date)}</div>
+            <div class="ct-log-note">${c.note}</div>
+            <button class="ct-log-del" data-act="del">✕</button>
+          </div>
+        `).join('') : '<div class="ct-empty">No outreach logged yet — an alumni DM counts.</div>'}
+        <div class="ct-add-row">
+          <input class="ct-input" id="ctNewContact" placeholder="Who did you reach out to?">
+          <button class="ct-btn" id="ctAddContact">Log outreach</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderResume(){
+    return `
+      <div class="ct-page-title">Resume</div>
+      <div class="ct-page-sub">Built from projects, not job history — since you don't have any yet, and that's fine.</div>
+      <div class="ct-card">
+        ${state.resume.map(r=>`
+          <div class="ct-task" data-id="${r.id}">
+            <div class="ct-check ${r.done?'done':''}" data-act="toggle">${ICONS.check}</div>
+            <div class="ct-task-text ${r.done?'done':''}">${r.text}</div>
+            <button class="ct-task-del" data-act="del">✕</button>
+          </div>
+        `).join('')}
+        <div class="ct-add-row">
+          <input class="ct-input" id="ctNewResumeItem" placeholder="Add a checklist item">
+          <button class="ct-btn" id="ctAddResumeItem">Add</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAll(){
+    renderNav();
+    renderTopbar();
+    const content = document.getElementById('ctContent');
+    if(currentTab==='dashboard') content.innerHTML = renderDashboard();
+    else if(currentTab==='dsa') content.innerHTML = renderDSA();
+    else if(currentTab==='projects') content.innerHTML = renderProjects();
+    else if(currentTab==='certs') content.innerHTML = renderCerts();
+    else if(currentTab==='network') content.innerHTML = renderNetwork();
+    else if(currentTab==='resume') content.innerHTML = renderResume();
+    bindContentEvents();
+  }
+
+  /* ---------------- event binding per tab ---------------- */
+
+  function bindContentEvents(){
+    if(currentTab==='dashboard'){
+      const btn = document.getElementById('ctMarkToday');
+      if(btn) btn.addEventListener('click', ()=>{
+        const iso = isoForIndex(dayIndex());
+        state.grindLog[iso] = !state.grindLog[iso];
+        persist(); renderAll();
+      });
+      document.querySelectorAll('.ct-cell:not(.future)').forEach(cell=>{
+        cell.addEventListener('click', ()=>{
+          const i = parseInt(cell.dataset.day,10);
+          const iso = isoForIndex(i);
+          state.grindLog[iso] = !state.grindLog[iso];
+          persist(); renderAll();
+        });
+      });
+    }
+
+    if(currentTab==='dsa'){
+      document.querySelectorAll('.ct-topic').forEach(row=>{
+        const id = row.dataset.id;
+        const topic = state.dsa.find(t=>t.id===id);
+        row.querySelector('[data-act="inc"]').addEventListener('click', ()=>{ topic.solved++; persist(); renderAll(); });
+        row.querySelector('[data-act="dec"]').addEventListener('click', ()=>{ topic.solved=Math.max(0,topic.solved-1); persist(); renderAll(); });
+        row.querySelector('[data-act="del"]').addEventListener('click', ()=>{ state.dsa = state.dsa.filter(t=>t.id!==id); persist(); renderAll(); });
+        row.querySelector('[data-act="target"]').addEventListener('change', (e)=>{
+          const v = parseInt(e.target.value,10);
+          topic.target = isNaN(v)||v<1 ? 1 : v;
+          persist(); renderAll();
+        });
+      });
+      document.getElementById('ctAddTopic').addEventListener('click', ()=>{
+        const input = document.getElementById('ctNewTopic');
+        const val = input.value.trim();
+        if(!val) return;
+        state.dsa.push({ id:uid(), name:val, target:10, solved:0 });
+        persist(); renderAll();
+      });
+    }
+
+    if(currentTab==='projects'){
+      document.querySelectorAll('.ct-card[data-pid]').forEach(card=>{
+        const pid = card.dataset.pid;
+        const project = state.projects.find(p=>p.id===pid);
+        card.querySelectorAll('.ct-task').forEach(taskEl=>{
+          const tid = taskEl.dataset.tid;
+          const task = project.tasks.find(t=>t.id===tid);
+          taskEl.querySelector('[data-act="toggle"]').addEventListener('click', ()=>{ task.done=!task.done; persist(); renderAll(); });
+          taskEl.querySelector('[data-act="del"]').addEventListener('click', ()=>{ project.tasks = project.tasks.filter(t=>t.id!==tid); persist(); renderAll(); });
+        });
+        card.querySelector('[data-act="addtask"]').addEventListener('click', ()=>{
+          const input = card.querySelector('[data-act="newtask"]');
+          const val = input.value.trim();
+          if(!val) return;
+          project.tasks.push({ id:uid(), text:val, done:false });
+          persist(); renderAll();
+        });
+      });
+      document.getElementById('ctAddProject').addEventListener('click', ()=>{
+        const input = document.getElementById('ctNewProject');
+        const val = input.value.trim();
+        if(!val) return;
+        state.projects.push({ id:uid(), name:val, tasks:[] });
+        persist(); renderAll();
+      });
+    }
+
+    if(currentTab==='certs'){
+      document.querySelectorAll('.ct-cert').forEach(row=>{
+        const id = row.dataset.id;
+        const cert = state.certs.find(c=>c.id===id);
+        row.querySelector('[data-act="cycle"]').addEventListener('click', ()=>{
+          cert.status = cert.status==='todo' ? 'progress' : cert.status==='progress' ? 'done' : 'todo';
+          persist(); renderAll();
+        });
+        row.querySelector('[data-act="del"]').addEventListener('click', ()=>{ state.certs = state.certs.filter(c=>c.id!==id); persist(); renderAll(); });
+      });
+      document.getElementById('ctAddCert').addEventListener('click', ()=>{
+        const input = document.getElementById('ctNewCert');
+        const val = input.value.trim();
+        if(!val) return;
+        state.certs.push({ id:uid(), name:val, status:'todo' });
+        persist(); renderAll();
+      });
+    }
+
+    if(currentTab==='network'){
+      document.getElementById('ctLinkedinToggle').addEventListener('click', ()=>{
+        state.network.linkedinCreated = !state.network.linkedinCreated;
+        persist(); renderAll();
+      });
+      document.querySelectorAll('.ct-log-entry').forEach(row=>{
+        const kind = row.dataset.kind;
+        const id = row.dataset.id;
+        row.querySelector('[data-act="del"]').addEventListener('click', ()=>{
+          state.network[kind] = state.network[kind].filter(x=>x.id!==id);
+          persist(); renderAll();
+        });
+      });
+      document.getElementById('ctAddPost').addEventListener('click', ()=>{
+        const input = document.getElementById('ctNewPost');
+        const val = input.value.trim();
+        if(!val) return;
+        state.network.posts.unshift({ id:uid(), date:todayISO(), note:val });
+        persist(); renderAll();
+      });
+      document.getElementById('ctAddContact').addEventListener('click', ()=>{
+        const input = document.getElementById('ctNewContact');
+        const val = input.value.trim();
+        if(!val) return;
+        state.network.contacts.unshift({ id:uid(), date:todayISO(), note:val });
+        persist(); renderAll();
+      });
+    }
+
+    if(currentTab==='resume'){
+      document.querySelectorAll('#ctContent .ct-task').forEach(row=>{
+        const id = row.dataset.id;
+        const item = state.resume.find(r=>r.id===id);
+        row.querySelector('[data-act="toggle"]').addEventListener('click', ()=>{ item.done=!item.done; persist(); renderAll(); });
+        row.querySelector('[data-act="del"]').addEventListener('click', ()=>{ state.resume = state.resume.filter(r=>r.id!==id); persist(); renderAll(); });
+      });
+      document.getElementById('ctAddResumeItem').addEventListener('click', ()=>{
+        const input = document.getElementById('ctNewResumeItem');
+        const val = input.value.trim();
+        if(!val) return;
+        state.resume.push({ id:uid(), text:val, done:false });
+        persist(); renderAll();
+      });
+    }
+
+    // allow Enter key on add-row inputs
+    document.querySelectorAll('.ct-input').forEach(inp=>{
+      inp.addEventListener('keydown', (e)=>{
+        if(e.key==='Enter'){
+          const row = inp.closest('.ct-add-row');
+          const btn = row.querySelector('.ct-btn');
+          if(btn) btn.click();
+        }
+      });
+    });
+  }
+
+  document.getElementById('ctResetBtn').addEventListener('click', ()=>{
+    if(!confirm('Reset all tracked progress? This cannot be undone (unless you have a save code copied).')) return;
+    state = defaultState();
+    persist();
+    renderAll();
+  });
+
+  /* ---------------- manual save / load modal ---------------- */
+
+  let modalMode = null; // 'export' | 'import'
+
+  function openModal(mode){
+    modalMode = mode;
+    const title = document.getElementById('ctModalTitle');
+    const sub = document.getElementById('ctModalSub');
+    const ta = document.getElementById('ctModalTextarea');
+    const actionBtn = document.getElementById('ctModalAction');
+    const msg = document.getElementById('ctModalMsg');
+    msg.textContent = '';
+    msg.classList.remove('error');
+
+    if(mode === 'export'){
+      title.textContent = 'Your save code';
+      sub.textContent = 'Copy this and keep it somewhere safe — a notes app works fine. Paste it back in via "Load save code" the next time you open this tracker.';
+      ta.value = getSaveCode();
+      ta.readOnly = true;
+      actionBtn.textContent = 'Copy to clipboard';
+    } else {
+      title.textContent = 'Load save code';
+      sub.textContent = 'Paste the save code you copied earlier, then restore it.';
+      ta.value = '';
+      ta.readOnly = false;
+      actionBtn.textContent = 'Restore progress';
+    }
+
+    document.getElementById('ctModalOverlay').style.display = 'flex';
+    setTimeout(()=>{ ta.focus(); ta.select(); }, 50);
+  }
+
+  function closeModal(){
+    document.getElementById('ctModalOverlay').style.display = 'none';
+  }
+
+  document.getElementById('ctCopyBtn').addEventListener('click', ()=> openModal('export'));
+  document.getElementById('ctLoadBtn').addEventListener('click', ()=> openModal('import'));
+  document.getElementById('ctModalCancel').addEventListener('click', closeModal);
+
+  document.getElementById('ctModalAction').addEventListener('click', async ()=>{
+    const ta = document.getElementById('ctModalTextarea');
+    const msg = document.getElementById('ctModalMsg');
+
+    if(modalMode === 'export'){
+      try{
+        await navigator.clipboard.writeText(ta.value);
+        msg.classList.remove('error');
+        msg.textContent = 'Copied ✓ — paste it somewhere safe now.';
+      }catch(e){
+        ta.select();
+        msg.classList.add('error');
+        msg.textContent = 'Could not auto-copy — the text is selected, press Ctrl+C (or Cmd+C on Mac).';
+      }
+    } else {
+      try{
+        applySaveCode(ta.value.trim());
+        msg.classList.remove('error');
+        msg.textContent = 'Restored ✓';
+        renderAll();
+        setTimeout(closeModal, 700);
+      }catch(e){
+        msg.classList.add('error');
+        msg.textContent = 'That code looks invalid — make sure you pasted the whole thing.';
+      }
+    }
+  });
+
+  /* ---------------- init ---------------- */
+  renderAll();
+
+})();
+</script>
